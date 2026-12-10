@@ -30,9 +30,9 @@ const SCENE = `<section class="scene" aria-label="Coming soon: a taped-off lab d
           </defs>
           <circle cx="60" cy="60" r="53" fill="#fff"/>
           <g fill="url(#girl)">
-            <circle cx="60" cy="29" r="9.5"/>
-            <path d="M66 22 Q78 20 76 34 Q74 44 70 46 Q73 36 68 30 Z"/>
-            <circle cx="69" cy="21" r="3.6"/>
+            <circle cx="60" cy="28.5" r="10"/>
+            
+            
             <path d="M56.5 37.5 h7 v4 h-7 z"/>
             <path d="M50 42 Q60 38.5 70 42 L72 60 L81 84 Q60 89 39 84 L48 60 Z"/>
             <path d="M49 43 L40 63 Q39 66 41.5 66.5 L44 66 L51 49 Z"/>
