@@ -33,3 +33,33 @@ body,
   border-radius: 16px;
   box-shadow: 0 8px 24px -12px rgba(35, 31, 34, 0.18);
 }
+
+/* Preview-only switcher between the guest door and behind the door (src/ViewToggle.tsx). */
+.view-toggle {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 6px 20px -8px rgb(90 30 60 / 0.4);
+  font: 600 14px/1 var(--font-sans);
+}
+.view-toggle a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.view-toggle a.on {
+  background: var(--color-rose);
+  color: #fff;
+}
