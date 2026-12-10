@@ -11,8 +11,8 @@ const SCENE = `<section class="scene" aria-label="Coming soon: a taped-off lab d
   <div class="refl" aria-hidden="true"></div>
   <div class="door">
     <div class="leaves" aria-hidden="true">
-      <div class="leaf"><div class="win"></div><div class="handle"></div><div class="kick"></div></div>
-      <div class="leaf"><div class="win"></div><div class="handle"></div><div class="kick"></div></div>
+      <div class="leaf"><span class="hinge h1"></span><span class="hinge h2"></span><div class="win"></div><div class="lever"><i></i></div><div class="lock"></div><div class="kick"></div></div>
+      <div class="leaf"><span class="hinge h1"></span><span class="hinge h2"></span><div class="win"></div><div class="kick"></div></div>
     </div>
     <div class="tape solid t1" aria-hidden="true"><div class="strip"></div></div>
     <div class="tape striped t2" aria-hidden="true"><div class="strip"></div></div>
