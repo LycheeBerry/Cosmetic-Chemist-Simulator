@@ -218,3 +218,36 @@ export function desiredCameraPose(ctx: CameraRigContext): { position: Vec3; targ
     target: { x: ctx.player.x + l.x, y: l.y, z: ctx.player.z + l.z },
   };
 }
+
+// ── Walk-up interactables (phone "tool" button) ──────────────────────────────
+
+/** How close (m) the chemist must be to an approach point for its tool button to pop up. */
+export const INTERACT_RADIUS = 0.9;
+
+export type Interactable = { kind: 'station'; id: string } | { kind: 'gown'; fixture: 'locker' | 'sink' } | null;
+
+/** Closest thing the chemist has walked up to, or null. Gowning fixtures only count before PPE is on. */
+export function nearestInteractable(p: Vec2, layout: LabGridItem[], hasPpe: boolean): Interactable {
+  let best: Interactable = null;
+  let bestD = INTERACT_RADIUS;
+  if (hasPpe) {
+    for (const item of layout) {
+      const a = stationApproachPoint(item);
+      const d = Math.hypot(a.x - p.x, a.z - p.z);
+      if (d < bestD) {
+        bestD = d;
+        best = { kind: 'station', id: item.id };
+      }
+    }
+  } else {
+    for (const fixture of ['locker', 'sink'] as const) {
+      const a = AIRLOCK_FIXTURES[fixture].approach;
+      const d = Math.hypot(a.x - p.x, a.z - p.z);
+      if (d < bestD) {
+        bestD = d;
+        best = { kind: 'gown', fixture };
+      }
+    }
+  }
+  return best;
+}

@@ -63,3 +63,215 @@ body,
   background: var(--color-rose);
   color: #fff;
 }
+
+/* ── Phone / tablet controls (src/ui/TouchControls.tsx) ─────────────────── */
+canvas {
+  touch-action: none;
+}
+.touch-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --pad-l: max(16px, env(safe-area-inset-left));
+  --pad-r: max(14px, env(safe-area-inset-right));
+  --pad-t: max(14px, env(safe-area-inset-top));
+  --pad-b: max(20px, env(safe-area-inset-bottom));
+}
+.touch-ui button,
+.touch-stick {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-ui svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Small round buttons stacked down the right edge */
+.touch-column {
+  position: absolute;
+  top: var(--pad-t);
+  right: var(--pad-r);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.touch-mini {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: rgb(255 255 255 / 0.88);
+  color: var(--color-ink);
+  box-shadow: 0 6px 16px -10px rgb(90 30 60 / 0.5);
+  transition: transform 0.12s;
+}
+.touch-mini:disabled {
+  opacity: 0.4;
+}
+.touch-mini:active,
+.touch-tool:active {
+  transform: scale(0.92);
+}
+.touch-menu {
+  position: absolute;
+  right: 54px;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 10px 24px -12px rgb(90 30 60 / 0.5);
+}
+.touch-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font: 600 14px/1 var(--font-sans);
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+.touch-menu button:active {
+  background: var(--color-rose-soft);
+}
+
+/* Tool button: pops up bottom-left only when there is something to use */
+.touch-tool {
+  position: absolute;
+  left: var(--pad-l);
+  bottom: calc(var(--pad-b) + 18px);
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  border: 4px solid #fff;
+  background: radial-gradient(circle at 35% 28%, #f7a8cb, var(--color-rose) 62%, #c9427f);
+  color: #fff;
+  box-shadow: 0 10px 22px -8px rgb(232 93 158 / 0.65);
+  animation: touch-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.12s;
+}
+.touch-tool svg {
+  width: 30px;
+  height: 30px;
+}
+.touch-tool span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-rose);
+  font: 800 11px/1.2 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 4px 10px -6px rgb(90 30 60 / 0.5);
+}
+@keyframes touch-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Joystick: small knob in a see-through ring that grows while held */
+.touch-stick {
+  position: absolute;
+  right: calc(var(--pad-r) + 10px);
+  bottom: var(--pad-b);
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.12);
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.touch-stick.is-active {
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.12);
+}
+.touch-stick.is-moving {
+  border: 2px dashed var(--color-rose);
+  background: rgb(251 227 239 / 0.45);
+}
+.touch-knob {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff, #fbe3ef);
+  border: 2px solid var(--color-rose);
+  color: var(--color-rose);
+  box-shadow: 0 5px 12px -6px rgb(232 93 158 / 0.7);
+  pointer-events: none;
+}
+.touch-stick-label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(35 31 34 / 0.75);
+  color: #fff;
+  font: 700 11px/1.2 var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.touch-hint {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pad-t) + 84px);
+  transform: translateX(-50%);
+  max-width: calc(100% - 140px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(35 31 34 / 0.82);
+  color: #fff;
+  font: 600 13px/1.3 var(--font-sans);
+  text-align: center;
+}
+.touch-hint-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.touch-hint-action button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-rose);
+  color: #fff;
+  font-weight: 700;
+}
+.touch-hint-action svg {
+  width: 16px;
+  height: 16px;
+}
+/* Private previews show the Guest/Behind-the-door pill at the bottom: lift the controls above it. */
+body:has(.view-toggle) .touch-ui {
+  --pad-b: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+}
