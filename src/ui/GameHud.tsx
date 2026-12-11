@@ -145,7 +145,7 @@ function ContextBar({ touch }: { touch: boolean }) {
   if (mode !== "ROOM_WALK") return null;
   if (touch)
     return zone === "AIRLOCK" && !ppe ? (
-      <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-4">
+      <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center pl-4 pr-[72px]">
         <div className="panel flex items-center gap-2 px-4 py-2 text-sm text-ink">
           <Lock className="h-4 w-4 shrink-0 text-degrade" />
           <span>
@@ -215,7 +215,7 @@ function FocusPanel({ touch }: { touch: boolean }) {
       )}
       <div
         className={`panel pointer-events-none absolute left-1/2 -translate-x-1/2 px-5 py-3 text-center ${
-          touch ? "top-24 w-max max-w-[calc(100%-32px)]" : "bottom-5"
+          touch ? "top-24 w-max max-w-[calc(100%-140px)]" : "bottom-5"
         }`}
       >
         <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-rose">

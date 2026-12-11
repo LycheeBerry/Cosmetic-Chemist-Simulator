@@ -9,6 +9,7 @@ import { CHARACTER_HEIGHT_M, CHARACTER_MODELS } from '../config/assets';
 import { useResolvedAsset } from '../hooks/useResolvedAsset';
 import {
   lerpAngle,
+  nearestInteractable,
   dampAlpha,
   obstacleRects,
   stationApproachPoint,
@@ -197,12 +198,15 @@ export function CharacterController() {
       rt.moving = res.moving;
       s.setPlayerZone(zoneOf(rt.position));
 
-      // "Focus Bench" becomes available when standing at the selected station.
+      // "Focus Bench" becomes available when standing at the selected station,
+      // or (phone tool button) when the chemist has simply walked up to one.
       const sel = s.selectedStationId ? s.gridLayout.find((i) => i.id === s.selectedStationId) : null;
+      const walkedUp = nearestInteractable(rt.position, s.gridLayout, s.hasPpeEquipped);
       if (sel) {
         const ap = stationApproachPoint(sel);
         s.setNearStation(Math.hypot(ap.x - rt.position.x, ap.z - rt.position.z) < 0.45 ? sel.id : null);
-      } else s.setNearStation(null);
+      } else s.setNearStation(walkedUp?.kind === 'station' && !rt.walkTarget ? walkedUp.id : null);
+      s.setNearGown(walkedUp?.kind === 'gown' && !s.gowningStep ? walkedUp.fixture : null);
     } else {
       rt.moving = false;
     }

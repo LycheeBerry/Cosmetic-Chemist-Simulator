@@ -75,6 +75,8 @@ export interface LabState {
   gridLayout: LabGridItem[];
   selectedStationId: string | null; // clicked / walking toward
   nearStationId: string | null; // chemist is standing at its approach point
+  nearGown: 'locker' | 'sink' | null; // chemist walked up to a gowning fixture (phone tool button)
+  setNearGown: (f: 'locker' | 'sink' | null) => void;
   activeStationId: string | null; // STATION_FOCUS target
   gridSelectedId: string | null; // GRID_EDIT selection (R rotates this)
   draggingId: string | null;
@@ -118,6 +120,7 @@ export const useLabStore = create<LabState>()((set, get) => ({
   gridLayout: loadLayout(),
   selectedStationId: null,
   nearStationId: null,
+  nearGown: null,
   activeStationId: null,
   gridSelectedId: null,
   draggingId: null,
@@ -173,6 +176,9 @@ export const useLabStore = create<LabState>()((set, get) => ({
   },
 
   selectStation: (id) => set({ selectedStationId: id }),
+  setNearGown: (f) => {
+    if (get().nearGown !== f) set({ nearGown: f });
+  },
   setNearStation: (id) => {
     if (get().nearStationId !== id) set({ nearStationId: id });
   },
