@@ -7,6 +7,7 @@
  * database (Supabase row-level security for aal2 sessions), because the site's code reaches every visitor.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { isPreview } from '../lib/site';
 import { getRemember, setRemember, supabase } from './supabase';
 import './terminal.css';
 
@@ -42,6 +43,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({});
   const timer = useRef(0);
   const tap = useRef({ key: '', n: 0, t: 0 });
+
+  /** Preview links only: show why the service said no, so problems can be fixed. Never on the live site. */
+  const [err, setErr] = useState('');
+  const note = useCallback((e: { code?: string; status?: number; message?: string }) => {
+    if (isPreview) setErr(`ERR ${e.code ?? e.status ?? ''} ${e.message ?? ''}`.trim().slice(0, 90));
+  }, []);
 
   const focus = useCallback((f: Field) => setTimeout(() => inputs.current[f]?.focus(), 0), []);
 
@@ -80,7 +87,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const second = useCallback(async () => {
     if (!supabase) return;
     const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error) return denied();
+    if (error) { note(error); return denied(); }
     const verified = data.totp.find((f) => f.status === 'verified');
     if (verified) {
       factorId.current = verified.id;
@@ -89,12 +96,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
     }
     for (const f of data.all) if (f.factor_type === 'totp' && f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
     const en = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Cosmetic Chemist admin', issuer: 'Cosmetic Chemist Simulator' });
-    if (en.error) return denied();
+    if (en.error) { note(en.error); return denied(); }
     factorId.current = en.data.id;
     setQr({ img: en.data.totp.qr_code, secret: en.data.totp.secret });
     setStage('enroll');
     focus('code');
-  }, [denied, focus, say]);
+  }, [denied, focus, note, say]);
 
   // On load: already signed in on this device? Coming back from a reset-password email?
   useEffect(() => {
@@ -121,16 +128,22 @@ export function AdminGate({ children }: { children: ReactNode }) {
     if (!supabase || busy || msg) return;
     setBusy(true);
     try {
+      setErr('');
       if (stage === 'login') {
         if (!vals.em.trim() || !vals.pw) return say('FILL IN BOTH', 'denied', 1800, () => focus(vals.em ? 'pw' : 'em'));
         const { error } = await supabase.auth.signInWithPassword({ email: vals.em.trim(), password: vals.pw });
-        if (error) return denied();
+        if (error) { note(error); return denied(); }
         return await second();
       }
       if (stage === 'enroll' || stage === 'code') {
         if (!/^\d{6}$/.test(vals.code)) return say('6 DIGITS PLEASE', 'denied', 1600, () => focus('code'));
         const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factorId.current, code: vals.code });
-        if (error) return denied();
+        if (error) {
+          note(error);
+          // While setting up, keep the same QR code: a new one would make the code in your phone app stale.
+          if (stage === 'enroll') return say('ACCESS DENIED', 'denied', 2600, () => { setVals((v) => ({ ...v, code: '' })); focus('code'); });
+          return denied();
+        }
         setQr(null);
         if (recovering.current) {
           setStage('newpw');
@@ -270,6 +283,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
                   </div>
                 </div>
               </div>
+              {err && <p className="err" role="note">{err}</p>}
               <div className="keys">
                 {KEYS.map((k) => (
                   <button
