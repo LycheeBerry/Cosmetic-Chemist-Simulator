@@ -1,7 +1,7 @@
 import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import { guestOpen, sideFor } from './lib/site';
+import { guestOpen, isPreview, sideFor } from './lib/site';
 import { showViewToggle, ViewToggle } from './ViewToggle';
 
 /**
@@ -15,6 +15,15 @@ async function boot() {
   let Root: ComponentType;
   if (side === 'guest' && !guestOpen) {
     Root = (await import('./closed/DoorPage')).DoorPage;
+  } else if (side === 'admin') {
+    // Behind the door: the staff access terminal first (src/admin/AdminGate.tsx).
+    const [{ default: App }, { AdminGate }, { supabase }] = await Promise.all([
+      import('./App'),
+      import('./admin/AdminGate'),
+      import('./admin/supabase'),
+    ]);
+    // While building without Supabase keys, previews skip the terminal; the live site never does.
+    Root = !supabase && isPreview ? App : () => <AdminGate><App /></AdminGate>;
   } else {
     Root = (await import('./App')).default;
   }
