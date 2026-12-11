@@ -1,0 +1,95 @@
+/* Leeann's admin sign-in: the staff access terminal beside the lab door.
+   Design approved as "good for now" 2026-12-11 (Claude artifact "Admin sign-in mockup").
+   Scoped under .ccs-term so it never touches the game's styles. */
+.ccs-term{
+  --ink:#231f22;--muted:#6e636a;--rose:#e85d9e;--mint:#10b981;--red:#ef4444;--key:#4a3d44;--lcdInk:#1f3a1c;
+  color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;
+  background:radial-gradient(70% 55% at 50% 8%,#fff8fb,rgba(255,248,251,0) 70%),linear-gradient(180deg,#f9ebf1,#f4dde7 75%,#ecd0dc);
+  *{box-sizing:border-box;min-width:0}
+  p{margin:0}
+  /* VOICE: the same quiet, real lab as the public door, now the staff side
+     IDEA: a wall-mounted door-entry terminal: enamel STAFF ACCESS sign, big green pixel LCD you type onto, telephone keypad
+     PICTURE: the brushed light gray terminal centred, the door showing on the left
+     COLOUR and TYPE: light pink wall, mauve door, light gray metal, plum-gray keys, LCD green, rose and mint lamps; VT323 on the LCD, Roboto Condensed on the sign and keys
+     LAYOUT: one scene; sign, LCD, keypad, card slot stacked in one centred unit */
+  :root{color-scheme:light;--ink:#231f22;--muted:#6e636a;--rose:#e85d9e;--mint:#10b981;--red:#ef4444;--key:#4a3d44;--lcdInk:#1f3a1c}
+  .scene{position:fixed;inset:0;overflow-y:auto;display:grid;place-items:center;padding:40px 12px 96px;overflow:hidden}
+  .scene::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(150,100,120,.10) calc(20% - 2px) calc(20% - 1px),rgba(255,255,255,.5) calc(20% - 1px) 20%)}
+  .doorEdge{position:absolute;left:0;top:5%;bottom:70px;width:clamp(36px,13vw,170px);
+    background:linear-gradient(90deg,#b97e93,#c3889d 70%,#b07589);box-shadow:7px 0 0 #c990a5,12px 0 20px rgba(90,35,60,.28)}
+  .doorEdge::after{content:"";position:absolute;right:16%;top:13%;height:26%;left:14%;max-width:120px;border:5px solid #dedee1;background:linear-gradient(175deg,#efe4f0,#d9c6d9);box-shadow:0 2px 4px rgba(60,20,40,.25) inset}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:radial-gradient(60% 120% at 50% 0%,rgba(255,255,255,.9),transparent 70%),linear-gradient(100deg,rgba(255,214,232,.45),rgba(226,222,255,.4) 22%,rgba(214,246,238,.35) 42%,rgba(255,236,220,.38) 62%,rgba(232,220,255,.4) 82%),linear-gradient(180deg,#f4f1f5,#fdfcfd 45%,#efebf1)}
+  .floor::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:linear-gradient(180deg,rgba(90,40,60,0),rgba(90,40,60,.16))}
+  .unit{position:relative;z-index:2;width:min(440px,100%);display:grid;gap:14px}
+  /* ---------- sign ---------- */
+  .sign{position:relative;margin:0 auto;width:86%;padding:12px 30px;border-radius:10px;text-align:center;color:#fff;
+    background:linear-gradient(180deg,#ef5f9a,#e0437f);font:900 clamp(30px,8vw,42px)/1 "Roboto Condensed","Arial Narrow",sans-serif;text-transform:uppercase;
+    box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 1px 0 rgba(0,0,0,.18),0 2px 2px rgba(60,20,40,.22),0 10px 16px -6px rgba(70,20,45,.34),0 1px 0 rgba(255,255,255,.5) inset}
+  .sign::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 40%),linear-gradient(105deg,transparent 52%,rgba(255,255,255,.18) 60%,transparent 70%)}
+  .screw{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#e6e6e9 22%,#a2a0a6 60%,#67646b);box-shadow:0 1px 2px rgba(0,0,0,.4);z-index:1}
+  .screw::after{content:"";position:absolute;left:2px;right:2px;top:4.5px;height:2px;background:#58555c;transform:rotate(35deg)}
+  .sign .screw{top:50%;margin-top:-5.5px}
+  .sign .l{left:10px}
+  .sign .r{right:10px}
+  /* ---------- terminal ---------- */
+  .term{position:relative;padding:18px;border-radius:18px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.025) 1px 3px),linear-gradient(160deg,#f6f6f8,#e0e0e4 55%,#cfcfd4);
+    box-shadow:1px 1px 0 rgba(255,255,255,.9) inset,-1px -1px 0 rgba(0,0,0,.1) inset,0 0 0 1px rgba(80,40,60,.12),0 3px 4px rgba(60,20,40,.22),0 30px 44px -14px rgba(80,25,55,.42)}
+  .k1{top:7px;left:7px}
+  .k2{top:7px;right:7px}
+  .k3{bottom:7px;left:7px}
+  .k4{bottom:7px;right:7px}
+  .inner{border-radius:10px;padding:14px;background:linear-gradient(180deg,#e9e9ec,#d6d6db);box-shadow:0 1px 3px rgba(60,20,40,.25) inset,0 0 0 1px rgba(60,20,40,.08) inset}
+  .bezel{padding:9px;border-radius:6px;background:linear-gradient(180deg,#bdbdc3,#d9d9de);box-shadow:0 1px 0 rgba(255,255,255,.8),0 1px 3px rgba(0,0,0,.3) inset}
+  .lcd{position:relative;min-height:190px;border-radius:4px;overflow:hidden;padding:14px 16px;color:var(--lcdInk);font:400 26px/1.1 VT323,monospace;
+    background:radial-gradient(120% 90% at 50% 40%,#c8f5c0,#a6e39c);box-shadow:0 2px 6px rgba(0,40,0,.35) inset,0 0 0 1px rgba(0,40,0,.3) inset}
+  .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,40,0,.05) 0 1px,transparent 1px 3px),linear-gradient(120deg,transparent 40%,rgba(255,255,255,.3) 50%,transparent 60%)}
+  .lcd.denied{background:radial-gradient(120% 90% at 50% 40%,#ffd0d4,#f3a9b0);--lcdInk:#5a1218}
+  .lcd.approved{background:radial-gradient(120% 90% at 50% 40%,#c6f7df,#93e6bf);--lcdInk:#0d3b28}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:20px;opacity:.75;margin-bottom:10px}
+  .lamps{display:flex;gap:6px}
+  .lamp{width:12px;height:12px;border-radius:50%;background:rgba(31,58,28,.25)}
+  .lamp.g.on{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+  .lamp.r.on{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .line{display:block;margin:6px 0;cursor:text}
+  .line span{display:block;font-size:22px;opacity:.8}
+  .line input{width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--lcdInk);
+    font:400 32px/1 VT323,monospace;letter-spacing:.06em;caret-color:var(--lcdInk);outline:none;box-shadow:none;-webkit-appearance:none;appearance:none}
+  .line input::placeholder{color:var(--lcdInk);opacity:.85}
+  .line input:focus::placeholder{color:transparent}
+  .msg{position:absolute;inset:0;z-index:1;display:none;place-items:center;text-align:center;padding:16px;font-size:clamp(34px,10vw,48px);line-height:1}
+  .lcd.show .msg{display:grid}
+  .lcd.show form,.lcd.show .top{visibility:hidden}
+  [hidden]{display:none!important}
+  /* ---------- telephone keypad ---------- */
+  .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);gap:7px;margin-top:14px;padding:9px;border-radius:7px;background:#2f262b;box-shadow:0 2px 4px rgba(0,0,0,.35) inset}
+  .keys button{min-height:50px;padding:0;border:0;border-radius:6px;cursor:pointer;color:#e6f6e1;font:700 22px/1 "Roboto Condensed",sans-serif;
+    background:linear-gradient(180deg,#5a4b53,var(--key));box-shadow:0 2px 0 #1e171b,0 1px 0 rgba(255,255,255,.18) inset;display:grid;place-content:center;gap:2px}
+  .keys button small{font:700 10px/1 "Roboto Condensed",sans-serif;letter-spacing:.12em;color:#f3b8d2}
+  .keys .fn{font-size:16px;color:#f3b8d2}
+  .keys .fn small{color:#e6f6e1}
+  .keys button:active{transform:translateY(2px);box-shadow:0 0 0 #1e171b}
+  .keys button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  .keys .ok{grid-column:span 2;background:linear-gradient(180deg,#f07ab0,var(--rose));color:#fff}
+  .base{display:flex;align-items:center;gap:14px;margin-top:12px;padding:0 4px}
+  .knob{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fafafb,#c4c4c9 60%,#8f8f96);box-shadow:0 2px 3px rgba(60,20,40,.35)}
+  .slot{flex:1;height:32px;border-radius:5px;position:relative;background:repeating-linear-gradient(90deg,#2f262b 0 4px,#4a3d44 4px 6px);box-shadow:0 2px 4px rgba(0,0,0,.4) inset}
+  .slot::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#0d0a0c}
+  .opts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:0 4px;font-size:14px}
+  .keep{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600}
+  .keep input{width:20px;height:20px;accent-color:var(--rose)}
+  .link{background:none;border:0;padding:0;min-height:44px;font:600 14px "Plus Jakarta Sans",sans-serif;color:#b8336f;cursor:pointer}
+  .link:focus-visible,.keep input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .back{position:absolute;z-index:3;bottom:20px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:600;color:#7a4a60;white-space:nowrap}
+  .qr{display:flex;gap:12px;align-items:center;margin:2px 0 6px}
+  .qr img{width:118px;height:118px;flex:none;background:#fff;padding:6px;border-radius:4px;box-shadow:0 0 0 2px var(--lcdInk)}
+  .qr p{font-size:21px;line-height:1.05}
+  .busy .keys{opacity:.7;pointer-events:none}
+
+  @media(max-width:420px){.term{padding:12px}.inner{padding:10px}.lcd{padding:12px}.keys{gap:5px;padding:6px}.keys button{min-height:46px}}
+}
+
+/* Small "lock" button over the admin side, to sign out on a shared computer. */
+.ccs-lock{position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));right:10px;min-height:40px;padding:0 14px;border:0;border-radius:999px;
+  background:rgb(255 255 255 / .9);color:#231f22;font:600 14px/1 "Plus Jakarta Sans",system-ui,sans-serif;box-shadow:0 6px 20px -8px rgb(90 30 60 / .4);cursor:pointer}
+.ccs-lock:focus-visible{outline:3px solid #e85d9e;outline-offset:2px}

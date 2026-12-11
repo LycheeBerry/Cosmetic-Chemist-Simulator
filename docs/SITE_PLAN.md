@@ -23,7 +23,12 @@ While building: `/?closed` shows the guest door, `/admin` goes behind it.
 ## Steps
 - [x] Public door page (approved design, desktop and phone sizes).
 - [ ] Hosting connected and the door checked on Leeann's phone and computer.
-- [ ] Admin sign-in (so the secret address alone isn't enough), like Randy's Records' plan.
+- [x] Admin sign-in look: keypad staff access terminal (good for now, 2026-12-11).
+- [ ] Admin sign-in working: Supabase, only Leeann's account, sign-ups off, password + authenticator code,
+      F2 Remember (stay signed in on this device), F1 Forgot password, Lock button to sign out. `src/admin/`.
+      Vercel needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key) for Production and Preview.
+      Supabase → Authentication → URL Configuration: Site URL = the live address; Redirect URLs add the live address
+      and `https://*-lycheeberrys-projects.vercel.app/**`, so reset-password emails come back to the terminal.
 - [ ] Phone play, cozy-game style: tap to walk, a thumb joystick, big round buttons, landscape and portrait,
       no keyboard shortcuts needed (today the game uses WASD, B, Tab/J and Esc).
 - [ ] Admin editing: ingredients, hints and text from forms, with a preview of what visitors see.
