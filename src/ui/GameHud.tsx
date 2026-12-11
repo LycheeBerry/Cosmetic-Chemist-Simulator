@@ -1,7 +1,20 @@
-import { ArrowLeft, Check, Crosshair, DoorClosed, DoorOpen, Grid3x3, Home, Lock, RotateCw, Undo2 } from 'lucide-react';
-import { useLabStore, GOWNING_SEQUENCE } from '../store/useLabStore';
-import { STATION_CATALOG } from '../data/stations';
-import { Portrait } from './Portrait';
+import {
+  ArrowLeft,
+  Check,
+  Crosshair,
+  DoorClosed,
+  DoorOpen,
+  Grid3x3,
+  Home,
+  Lock,
+  RotateCw,
+  Undo2,
+} from "lucide-react";
+import { useLabStore, GOWNING_SEQUENCE } from "../store/useLabStore";
+import { STATION_CATALOG } from "../data/stations";
+import { Portrait } from "./Portrait";
+import { TouchControls } from "./TouchControls";
+import { useTouchUI } from "../lib/touch";
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
@@ -15,7 +28,9 @@ function PpeChip({ label, on }: { label: string; on: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-        on ? 'border-mint/40 bg-mint/10 text-mint' : 'border-line bg-blush text-muted'
+        on
+          ? "border-mint/40 bg-mint/10 text-mint"
+          : "border-line bg-blush text-muted"
       }`}
     >
       {on && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -24,20 +39,27 @@ function PpeChip({ label, on }: { label: string; on: boolean }) {
   );
 }
 
-function ChemistCard() {
+function ChemistCard({ compact }: { compact?: boolean }) {
   const ppe = useLabStore((s) => s.hasPpeEquipped);
   const step = useLabStore((s) => s.gowningStep);
   const gameMode = useLabStore((s) => s.gameMode);
-  const stepIdx = step ? GOWNING_SEQUENCE.findIndex((g) => g.step === step) : -1;
+  const stepIdx = step
+    ? GOWNING_SEQUENCE.findIndex((g) => g.step === step)
+    : -1;
   const done = (i: number) => ppe || stepIdx > i;
   return (
-    <div className="panel pointer-events-auto flex items-center gap-3 p-2.5 pr-4">
-      <Portrait ppe={ppe} className="h-14 w-14 shrink-0 rounded-xl border border-line" />
+    <div
+      className={`panel pointer-events-auto flex items-center gap-3 p-2.5 pr-4 ${compact ? "origin-top-left scale-[0.82]" : ""}`}
+    >
+      <Portrait
+        ppe={ppe}
+        className="h-14 w-14 shrink-0 rounded-xl border border-line"
+      />
       <div>
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold">R&amp;D Chemist</span>
           <span className="rounded-full bg-rose-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-rose">
-            {gameMode === 'SANDBOX' ? 'SANDBOX' : 'CAREER'}
+            {gameMode === "SANDBOX" ? "SANDBOX" : "CAREER"}
           </span>
         </div>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -63,12 +85,21 @@ function Telemetry() {
         </span>
         <span className="h-3 w-px bg-line" />
         <span>
-          ZONE <span className="font-semibold text-ink">{zone === 'AIRLOCK' ? 'AIRLOCK' : 'MAIN LAB'}</span>
+          ZONE{" "}
+          <span className="font-semibold text-ink">
+            {zone === "AIRLOCK" ? "AIRLOCK" : "MAIN LAB"}
+          </span>
         </span>
         <span className="h-3 w-px bg-line" />
-        <span className={`flex items-center gap-1 font-semibold ${ppe ? 'text-mint' : 'text-degrade'}`}>
-          {ppe ? <DoorOpen className="h-3.5 w-3.5" /> : <DoorClosed className="h-3.5 w-3.5" />}
-          {ppe ? 'DOOR READY' : 'DOOR LOCKED'}
+        <span
+          className={`flex items-center gap-1 font-semibold ${ppe ? "text-mint" : "text-degrade"}`}
+        >
+          {ppe ? (
+            <DoorOpen className="h-3.5 w-3.5" />
+          ) : (
+            <DoorClosed className="h-3.5 w-3.5" />
+          )}
+          {ppe ? "DOOR READY" : "DOOR LOCKED"}
         </span>
       </div>
       <button
@@ -92,14 +123,17 @@ function GowningToast() {
       <div className="text-sm font-semibold text-ink">{entry.label}</div>
       <div className="mt-2.5 flex gap-1.5">
         {GOWNING_SEQUENCE.map((g, i) => (
-          <div key={g.step} className={`h-1.5 flex-1 rounded-full ${i <= idx ? 'bg-rose' : 'bg-line'}`} />
+          <div
+            key={g.step}
+            className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-rose" : "bg-line"}`}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function ContextBar() {
+function ContextBar({ touch }: { touch: boolean }) {
   const mode = useLabStore((s) => s.cameraMode);
   const zone = useLabStore((s) => s.playerZone);
   const ppe = useLabStore((s) => s.hasPpeEquipped);
@@ -108,7 +142,19 @@ function ContextBar() {
   const focusStation = useLabStore((s) => s.focusStation);
   const near = nearId ? layout.find((i) => i.id === nearId) : null;
 
-  if (mode !== 'ROOM_WALK') return null;
+  if (mode !== "ROOM_WALK") return null;
+  if (touch)
+    return zone === "AIRLOCK" && !ppe ? (
+      <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-4">
+        <div className="panel flex items-center gap-2 px-4 py-2 text-sm text-ink">
+          <Lock className="h-4 w-4 shrink-0 text-degrade" />
+          <span>
+            Gown up at the <b className="text-rose">PPE Locker</b> or{" "}
+            <b className="text-rose">Hand Sink</b> to unlock the lab.
+          </span>
+        </div>
+      </div>
+    ) : null;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-col items-center gap-3">
       {near && (
@@ -117,14 +163,17 @@ function ContextBar() {
           className="pointer-events-auto flex items-center gap-2 rounded-full bg-rose px-5 py-2.5 font-semibold text-white shadow-lg shadow-rose/30 transition hover:brightness-105"
         >
           <Crosshair className="h-4 w-4" />[ Focus Bench ]
-          <span className="font-normal opacity-90">· {STATION_CATALOG[near.stationType].shortLabel}</span>
+          <span className="font-normal opacity-90">
+            · {STATION_CATALOG[near.stationType].shortLabel}
+          </span>
           <Kbd>E</Kbd>
         </button>
       )}
-      {zone === 'AIRLOCK' && !ppe && (
+      {zone === "AIRLOCK" && !ppe && (
         <div className="panel flex items-center gap-2 px-4 py-2 text-sm text-ink">
           <Lock className="h-4 w-4 text-degrade" />
-          Gown up at the <b className="text-rose">PPE Locker</b> or <b className="text-rose">Hand Sink</b> to unlock the lab.
+          Gown up at the <b className="text-rose">PPE Locker</b> or{" "}
+          <b className="text-rose">Hand Sink</b> to unlock the lab.
         </div>
       )}
       <div className="panel flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-xs text-muted">
@@ -146,23 +195,29 @@ function ContextBar() {
   );
 }
 
-function FocusPanel() {
+function FocusPanel({ touch }: { touch: boolean }) {
   const mode = useLabStore((s) => s.cameraMode);
   const activeId = useLabStore((s) => s.activeStationId);
   const layout = useLabStore((s) => s.gridLayout);
   const stepBack = useLabStore((s) => s.stepBack);
   const item = activeId ? layout.find((i) => i.id === activeId) : null;
-  if (mode !== 'STATION_FOCUS' || !item) return null;
+  if (mode !== "STATION_FOCUS" || !item) return null;
   const entry = STATION_CATALOG[item.stationType];
   return (
     <>
-      <button
-        onClick={stepBack}
-        className="panel pointer-events-auto absolute left-4 top-24 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-rose hover:text-rose"
+      {!touch && (
+        <button
+          onClick={stepBack}
+          className="panel pointer-events-auto absolute left-4 top-24 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-rose hover:text-rose"
+        >
+          <ArrowLeft className="h-4 w-4" />[ ← Step Back ]<Kbd>Esc</Kbd>
+        </button>
+      )}
+      <div
+        className={`panel pointer-events-none absolute left-1/2 -translate-x-1/2 px-5 py-3 text-center ${
+          touch ? "top-24 w-max max-w-[calc(100%-32px)]" : "bottom-5"
+        }`}
       >
-        <ArrowLeft className="h-4 w-4" />[ ← Step Back ]<Kbd>Esc</Kbd>
-      </button>
-      <div className="panel pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 text-center">
         <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-rose">
           Station Focus · Tier {entry.tier}
         </div>
@@ -180,7 +235,7 @@ function GridEditBanner() {
   const rotate = useLabStore((s) => s.rotateGridItem);
   const reset = useLabStore((s) => s.resetLayout);
   const toggle = useLabStore((s) => s.toggleGridEdit);
-  if (mode !== 'GRID_EDIT') return null;
+  if (mode !== "GRID_EDIT") return null;
   const sel = selectedId ? layout.find((i) => i.id === selectedId) : null;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center">
@@ -189,18 +244,21 @@ function GridEditBanner() {
         <div>
           <div className="font-bold">Rearrange Lab Grid</div>
           <div className="text-xs text-muted">
-            Drag stations on the 1.0 m grid · <Kbd>R</Kbd> rotate · auto-saved · vessels &amp; vials are untouched
+            Drag stations on the 1.0 m grid · <Kbd>R</Kbd> rotate · auto-saved ·
+            vessels &amp; vials are untouched
           </div>
         </div>
         <span className="mx-1 h-8 w-px bg-line" />
         <div className="font-mono text-xs text-muted">
           {sel ? (
             <>
-              <span className="font-semibold text-ink">{STATION_CATALOG[sel.stationType].shortLabel}</span> · X{sel.gridX} Z
-              {sel.gridZ} · {sel.rotationDeg}°
+              <span className="font-semibold text-ink">
+                {STATION_CATALOG[sel.stationType].shortLabel}
+              </span>{" "}
+              · X{sel.gridX} Z{sel.gridZ} · {sel.rotationDeg}°
             </>
           ) : (
-            'No station selected'
+            "No station selected"
           )}
         </div>
         <button
@@ -228,18 +286,22 @@ function GridEditBanner() {
 }
 
 export function GameHud() {
+  const touch = useTouchUI();
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       <div className="absolute left-4 top-4">
-        <ChemistCard />
+        <ChemistCard compact={touch} />
       </div>
-      <div className="absolute right-4 top-4">
-        <Telemetry />
-      </div>
+      {!touch && (
+        <div className="absolute right-4 top-4">
+          <Telemetry />
+        </div>
+      )}
       <GowningToast />
-      <ContextBar />
-      <FocusPanel />
-      <GridEditBanner />
+      <ContextBar touch={touch} />
+      <FocusPanel touch={touch} />
+      {!touch && <GridEditBanner />}
+      {touch && <TouchControls />}
     </div>
   );
 }

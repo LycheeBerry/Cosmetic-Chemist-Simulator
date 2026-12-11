@@ -170,6 +170,8 @@ export function CharacterController() {
           az += a[1];
         }
       });
+      ax += rt.stick.x;
+      az += rt.stick.z;
       if ((ax !== 0 || az !== 0) && s.selectedStationId) s.selectStation(null);
 
       const res = stepPlayer({

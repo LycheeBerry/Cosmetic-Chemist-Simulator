@@ -10,6 +10,8 @@ export const playerRuntime = {
   onArrive: null as null | (() => void),
   /** Pressed movement keys (lower-cased `KeyboardEvent.code`). */
   keys: new Set<string>(),
+  /** On-screen joystick on phones/tablets: x = right, z = down the screen, each -1..1. */
+  stick: { x: 0, z: 0 } as Vec2,
 };
 
 export function teleportPlayer(p: Vec2, yaw?: number) {
